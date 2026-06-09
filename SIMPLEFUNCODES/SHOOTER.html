@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro-Level Game</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: black; text-align: center; }
+        canvas { display: block; margin: auto; background: url('background.png') repeat-x; }
+        #score { position: absolute; top: 10px; left: 10px; color: white; font-size: 20px; }
+        @keyframes moveBackground {
+            from { background-position: 0 0; }
+            to { background-position: -1000px 0; }
+        }
+        canvas { animation: moveBackground 10s linear infinite; }
+    </style>
+</head>
+<body>
+    <div id="score">Score: 0</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let score = 0;
+        let player = { x: 50, y: canvas.height - 100, width: 50, height: 50, speed: 5 };
+        let obstacles = [];
+        let gameRunning = true;
+        let jump = false, gravity = 2, velocity = 0;
+        let backgroundX = 0;
+        
+        let playerImg = new Image(); playerImg.src = "player.png";
+        let obstacleImg = new Image(); obstacleImg.src = "obstacle.png";
+        let bgMusic = new Audio("background.mp3"); bgMusic.loop = true;
+        let jumpSound = new Audio("jump.mp3");
+        let gameOverSound = new Audio("gameover.mp3");
+        bgMusic.play();
+
+        function drawPlayer() {
+            ctx.drawImage(playerImg, player.x, player.y, player.width, player.height);
+        }
+
+        function drawObstacles() {
+            obstacles.forEach(obstacle => {
+                ctx.drawImage(obstacleImg, obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                obstacle.x -= 5;
+            });
+            if (obstacles.length > 0 && obstacles[0].x < -50) obstacles.shift();
+        }
+
+        function collisionDetection() {
+            obstacles.forEach(obstacle => {
+                if (player.x < obstacle.x + obstacle.width &&
+                    player.x + player.width > obstacle.x &&
+                    player.y < obstacle.y + obstacle.height &&
+                    player.y + player.height > obstacle.y) {
+                    gameOver();
+                }
+            });
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            gameOverSound.play();
+            alert("Game Over! Score: " + score);
+            document.location.reload();
+        }
+
+        function update() {
+            if (!gameRunning) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawPlayer();
+            drawObstacles();
+            collisionDetection();
+            document.getElementById("score").innerText = "Score: " + score;
+            if (jump) {
+                velocity -= gravity;
+                player.y -= velocity;
+                if (player.y >= canvas.height - 100) { player.y = canvas.height - 100; jump = false; }
+            }
+            if (Math.random() < 0.02) {
+                obstacles.push({ x: canvas.width, y: canvas.height - 100, width: 50, height: 50 });
+                score++;
+            }
+            requestAnimationFrame(update);
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowUp" && !jump) { velocity = 20; jump = true; jumpSound.play(); }
+        });
+        
+        playerImg.onload = () => {
+            update();
+        };
+    </script>
+</body>
+</html>

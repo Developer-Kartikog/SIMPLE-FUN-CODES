@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catch the Falling Stars</title>
+    <style>
+        body { text-align: center; }
+        canvas { background: #222; display: block; margin: auto; }
+    </style>
+</head>
+<body>
+    <h1>Catch the Falling Stars ⭐</h1>
+    <p>Use Left and Right Arrow Keys to move the basket!</p>
+    <canvas id="gameCanvas" width="500" height="500"></canvas>
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        let basket = { x: 225, y: 450, width: 50, height: 20 };
+        let stars = [];
+        let score = 0;
+        let gameTime = 30;
+        let gameRunning = true;
+        
+        document.addEventListener("keydown", moveBasket);
+        setInterval(spawnStar, 1000);
+        setInterval(updateGame, 20);
+        setInterval(() => { if (gameTime > 0) gameTime--; else gameRunning = false; }, 1000);
+
+        function moveBasket(e) {
+            if (e.key === "ArrowLeft" && basket.x > 0) basket.x -= 30;
+            if (e.key === "ArrowRight" && basket.x < canvas.width - basket.width) basket.x += 30;
+        }
+
+        function spawnStar() {
+            let x = Math.random() * (canvas.width - 20);
+            stars.push({ x, y: 0, width: 20, height: 20 });
+        }
+        
+        function updateGame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!gameRunning) { 
+                ctx.fillStyle = "white";
+                ctx.font = "24px Arial";
+                ctx.fillText("Game Over! Score: " + score, 150, 250);
+                return;
+            }
+            
+            ctx.fillStyle = "yellow";
+            stars.forEach((star, index) => {
+                star.y += 5;
+                ctx.fillRect(star.x, star.y, star.width, star.height);
+                if (star.y > canvas.height) stars.splice(index, 1);
+                if (star.y + star.height >= basket.y && star.x >= basket.x && star.x <= basket.x + basket.width) {
+                    score++;
+                    stars.splice(index, 1);
+                }
+            });
+            
+            ctx.fillStyle = "blue";
+            ctx.fillRect(basket.x, basket.y, basket.width, basket.height);
+            
+            ctx.fillStyle = "white";
+            ctx.font = "18px Arial";
+            ctx.fillText("Score: " + score, 10, 20);
+            ctx.fillText("Time: " + gameTime, 430, 20);
+        }
+    </script>
+</body>
+</html>
